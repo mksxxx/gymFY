@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+    id_user SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    senha TEXT NOT NULL,
+    user_ativo BOOLEAN NOT NULL DEFAULT TRUE
+)
+
+
