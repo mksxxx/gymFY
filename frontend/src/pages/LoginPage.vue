@@ -1,21 +1,60 @@
 <script setup>
 import {ref} from 'vue'
+import {login} from '../services/auth'
+import { useRouter } from 'vue-router'
 import LoginImg from '../assets/login-img.png'
 import Logo from '../assets/gymfylogo.png'
-import {login} from '../services/auth'
+import { useUserStore } from 'src/stores/userStore'
+import { Notify } from 'quasar'
+import { QCheckbox } from 'quasar'
+
+defineOptions({
+  name: 'LoginPage'
+})
 
 
+
+const router = useRouter()
+const useStore = useUserStore()
 const email = ref('')
 const senha = ref('')
+const rememberMe = ref(false)
+
+
+if(localStorage.getItem('rememberedEmail')){
+  email.value = localStorage.getItem('rememberedEmail')
+  rememberMe.value = true
+}
+
+
 
 
 const realizarLogin = async () => {
   try {
     const resposta = await login(email.value, senha.value)
-   console.log('Login realizado', resposta.data)
-  } catch (err){
-    console.log("Erro no login:", err)
-     alert("Erro")
+    const {user, token} = resposta.data
+
+    useStore.setUser({
+      id: user.id,
+      nome: user.nome,
+      email: user.email,
+      token: token
+    })
+
+    if(rememberMe.value){
+      localStorage.setItem('rememberedEmail', email.value)
+    } else{
+      localStorage.removeItem('rememberedEmail')
+    }
+    router.push('/main')
+  } catch {
+   Notify.create({
+  type: 'negative',
+  message: 'Erro ao realizar o login',
+  position: 'top',
+  timeout: 5000
+
+})
   }
 }
 
@@ -38,8 +77,15 @@ const realizarLogin = async () => {
         <p class="subtitle">Faça login na sua conta.</p>
 
         <div class="inputs">
-          <q-input label="Email" type="email" outlined dense v-model="email"/>
-          <q-input label="Senha" type="password" outlined dense icon="lock" v-model="senha"/>
+          <q-input label="Email" type="email" outlined dense v-model="email" required autofocus/>
+          <q-input label="Senha" type="password" outlined dense icon="lock" v-model="senha" aria-required="true"/>
+        </div>
+
+        <div class="remembered">
+          <label style="font-size: 0.9em;">
+             <QCheckbox v-model="rememberMe" />
+                    Lembrar de mim
+          </label>
         </div>
 
         <q-btn label="ENTRAR" color="primary" class="btn" @click="realizarLogin"/>
